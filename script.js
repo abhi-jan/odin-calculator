@@ -42,6 +42,52 @@ function findOperatorIndex(expression) {
   return -1;
 }
 
+function calculateExpression(expression) {
+  let operatorIndex = findOperatorIndex(expression);
+  if (operatorIndex === -1) {
+    return null;
+  }
+
+  const leftText = expression.slice(0, operatorIndex);
+  if (leftText === "") {
+    return null;
+  }
+
+  leftOperand = Number(leftText);
+  if (!Number.isFinite(leftOperand)) {
+    return null;
+  }
+
+  let remainingExpression = expression.slice(operatorIndex);
+  while (remainingExpression !== "") {
+    operator = remainingExpression[0];
+    if (!["+", "-", "*", "÷"].includes(operator)) {
+      return null;
+    }
+
+    remainingExpression = remainingExpression.slice(1);
+    operatorIndex = findOperatorIndex(remainingExpression);
+    const rightText =
+      operatorIndex === -1
+        ? remainingExpression
+        : remainingExpression.slice(0, operatorIndex);
+
+    if (rightText === "" || "+-*÷".includes(rightText[0])) {
+      return null;
+    }
+
+    rightOperand = Number(rightText);
+    if (!Number.isFinite(rightOperand)) {
+      return null;
+    }
+
+    leftOperand = operate(leftOperand, operator, rightOperand);
+    remainingExpression = remainingExpression.slice(rightText.length);
+  }
+
+  return leftOperand;
+}
+
 const output = document.getElementById("output");
 const buttons = document.querySelectorAll("button");
 
@@ -62,26 +108,8 @@ acButton.addEventListener("click", () => {
 
 const equalsButton = document.getElementById("equals");
 equalsButton.addEventListener("click", () => {
-  const expression = output.textContent;
-  const operatorIndex = findOperatorIndex(expression);
-
-  if (operatorIndex === -1) {
-    output.textContent = "Invalid expression";
-    return;
-  }
-
-  const leftText = expression.slice(0, operatorIndex);
-  const rightText = expression.slice(operatorIndex + 1);
-  leftOperand = Number(leftText);
-  operator = expression[operatorIndex];
-  rightOperand = Number(rightText);
-
-  if ( leftText === "" || rightText === "" || !Number.isFinite(leftOperand) ||!Number.isFinite(rightOperand)) {
-    output.textContent = "Invalid expression";
-    return;
-  }
-
-  output.textContent = operate(leftOperand, operator, rightOperand);
+  const result = calculateExpression(output.textContent);
+  output.textContent = result === null ? "Invalid expression" : String(result);
 });
 
 
