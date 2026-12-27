@@ -97,6 +97,17 @@ buttons.forEach((button) => {
   button.addEventListener("click", () => {
     if (button.id !== "equals") {
       output.textContent += button.textContent;
+
+      const currentOperator = button.textContent;
+      if (["+", "-", "*", "÷"].includes(currentOperator)) {
+        const operatorCount = (output.textContent.match(/[+\-*÷]/g) || []).length;
+        if (operatorCount === 2) {
+          const result = calculateExpression(output.textContent.slice(0, -1));
+          if (result !== null) {
+            output.textContent = `${result}${currentOperator}`;
+          }
+        }
+      }
     }
   });
 });
