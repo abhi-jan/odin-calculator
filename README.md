@@ -1,1 +1,3 @@
-# odin-calculator
+# Calculator
+
+[Live demo](https://abhi-jan.github.io/odin-calculator/)
